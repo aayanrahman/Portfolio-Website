@@ -159,3 +159,34 @@
     font-size: 14px;
   }
 }
+
+/* Hinge slider on the Relay iPhone Duo demo */
+.hinge-range {
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: linear-gradient(#cfcbc2, #cfcbc2) center / 100% 1px no-repeat;
+  cursor: grab;
+}
+
+.hinge-range:active {
+  cursor: grabbing;
+}
+
+.hinge-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #6b6b6b;
+  border-radius: 50%;
+  background: #fcfcfa;
+}
+
+.hinge-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #6b6b6b;
+  border-radius: 50%;
+  background: #fcfcfa;
+}

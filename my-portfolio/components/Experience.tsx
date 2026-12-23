@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import Section from "./Section"
 import Timeline from "./Timeline"
 import Tag from "./Tag"
+import RelayExperience from "./relay/RelayExperience"
 import { experienceImages, stickers, videos } from "@/lib/images"
 
 type Artifact = {
@@ -153,6 +154,8 @@ export default function Experience() {
 
   return (
     <Section id="experience" title="Experience" accent="mint">
+      <RelayExperience />
+
       {/* Gravity RV Featured Co-op */}
       <div className="mb-16">
         <div className="bg-[#F5F4F1] border border-[#E6E4DF] rounded-2xl overflow-hidden mb-8">
@@ -174,13 +177,13 @@ export default function Experience() {
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#BEE3D2]/40 border border-[#BEE3D2]/50 text-[#1B1B1B]">
-                    Co-op · Current
+                    Co-op
                   </span>
                 </div>
                 <h3 className="font-serif font-semibold text-2xl">Gravity RV</h3>
                 <p className="text-neutral-500 text-sm mt-0.5">R&amp;D Software &amp; Electrical Engineering Intern · Ontario, CA</p>
               </div>
-              <p className="text-sm text-neutral-500 italic whitespace-nowrap">Jan 2026 – Present</p>
+              <p className="text-sm text-neutral-500 italic whitespace-nowrap">Jan 2026 – Apr 2026</p>
             </div>
             <p className="text-[#6B6B6B] text-sm leading-relaxed">
               Shipping production embedded firmware, BLE wireless control, React Native mobile apps, and hands on
