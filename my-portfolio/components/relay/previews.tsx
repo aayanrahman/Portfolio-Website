@@ -2,11 +2,14 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import { Check } from "lucide-react"
+import { experienceImages } from "@/lib/images"
+import PhoneFrame from "./PhoneFrame"
 import Segmented from "./Segmented"
 
-// Small previews for the Relay cards. All names and amounts are made up.
+// Small previews for the Relay cards. Drawn data is made up; the Zelle screens
+// are real ones from a test environment.
 
-const GREEN = "#084C35"
+const GREEN = "#1C4822"
 
 function Rows({ children }: { children: ReactNode }) {
   return <div className="divide-y divide-[#DEDBD4]">{children}</div>
@@ -33,105 +36,44 @@ function Frame({ children }: { children: ReactNode }) {
 
 /* ---------- Zelle ---------- */
 
-type ZelleView = "payees" | "send" | "activity"
+const { zelle } = experienceImages.relay
 
-const VIEWS: { label: string; value: ZelleView }[] = [
-  { label: "Payees", value: "payees" },
-  { label: "Send", value: "send" },
-  { label: "Activity", value: "activity" },
-]
-
-const PAYEES = [
-  { name: "Juniper Books", alias: "pay@juniper.example", status: "Enrolled", next: "Ready to receive money." },
+const ZELLE_SCREENS = [
+  { label: "Method", src: zelle.method, alt: "Select a payment method, with Zelle listed at $0" },
+  { label: "Verify", src: zelle.verify, alt: "Confirm Zelle phone number, showing the recipient can receive payments" },
+  { label: "Feed", src: zelle.feed, alt: "Posted transactions with Zelle payments, one of them returned" },
   {
-    name: "Cedar Dairy",
-    alias: "hello@cedar.example",
-    status: "Name mismatch",
-    next: "Enrolled under another name. Check with them before sending.",
-  },
-  {
-    name: "Elm Paper Goods",
-    alias: "elm@paper.example",
-    status: "Not enrolled",
-    next: "They need to enroll before you can send.",
+    label: "Timeline",
+    src: zelle.timeline,
+    alt: "Zelle payment status timeline: submitted, approved, sent with Zelle, then failed with a refund on its way",
   },
 ]
-
-function Payees() {
-  const [selected, setSelected] = useState(0)
-  return (
-    <>
-      <Rows>
-        {PAYEES.map((payee, i) => (
-          <button
-            key={payee.name}
-            type="button"
-            aria-pressed={i === selected}
-            onClick={() => setSelected(i)}
-            className="flex w-full items-center justify-between gap-3 py-2 text-left cursor-pointer"
-          >
-            <span>
-              <span className={`block text-[#1B1B1B] ${i === selected ? "font-medium" : ""}`}>{payee.name}</span>
-              <span className="block text-neutral-500">{payee.alias}</span>
-            </span>
-            <span
-              className="whitespace-nowrap"
-              style={{ color: i === selected ? (i === 0 ? GREEN : "#1B1B1B") : "#737373" }}
-            >
-              {payee.status}
-            </span>
-          </button>
-        ))}
-      </Rows>
-      <p aria-live="polite" className="border-t border-[#DEDBD4] pt-2 text-neutral-500">{PAYEES[selected].next}</p>
-    </>
-  )
-}
-
-function Send() {
-  return (
-    <>
-      <p className="py-3 text-center font-serif text-2xl font-semibold tabular-nums text-[#1B1B1B]">$420.00</p>
-      <div className="border-t border-[#DEDBD4]">
-        <Rows>
-          <Row title="To" value="Juniper Books" />
-          <Row title="From" value="Operating Checking" />
-          <Row
-            title="MFA"
-            value={
-              <span className="inline-flex items-center gap-1" style={{ color: GREEN }}>
-                <Check className="size-3" strokeWidth={2} /> Verified
-              </span>
-            }
-          />
-        </Rows>
-      </div>
-    </>
-  )
-}
-
-function Activity() {
-  return (
-    <Rows>
-      <Row title="Juniper Books" detail="Dec 18" value="-$420.00" note="Pending" />
-      <Row title="Birch Street Market" detail="Dec 16" value="+$910.50" note="Settled" />
-      <Row title="Alder Roasting Supply" detail="Dec 12" value="-$386.20" note="Settled" />
-    </Rows>
-  )
-}
 
 export function ZellePreview() {
-  const [view, setView] = useState<ZelleView>("payees")
+  const [active, setActive] = useState(0)
   return (
-    <Frame>
-      <Segmented label="Zelle screens" options={VIEWS} value={view} onSelect={setView} />
-      {/* Fixed height, so switching screens never moves the card. */}
-      <div className="mt-3 h-48">
-        {view === "payees" && <Payees />}
-        {view === "send" && <Send />}
-        {view === "activity" && <Activity />}
+    <div className="flex w-full max-w-80 flex-col items-center gap-5">
+      <div className="w-full">
+        <Segmented
+          label="Zelle screens"
+          options={ZELLE_SCREENS.map(({ label }, i) => ({ label, value: i }))}
+          value={active}
+          onSelect={setActive}
+          fill
+        />
       </div>
-    </Frame>
+      <PhoneFrame className="h-[24.5rem]">
+        {/* All four stay mounted, so switching never waits on a download. */}
+        {ZELLE_SCREENS.map(({ label, src, alt }, i) => (
+          <img
+            key={label}
+            src={src}
+            alt={alt}
+            className={`absolute inset-0 h-full w-full object-cover ${i === active ? "" : "invisible"}`}
+          />
+        ))}
+      </PhoneFrame>
+    </div>
   )
 }
 

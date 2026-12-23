@@ -16,7 +16,7 @@ type RelayWork = {
   stack: string[]
   preview?: ReactNode
   /** Portrait recording. Makes the card wide, with the phone beside the copy. */
-  video?: string
+  video?: { src: string; landscape: { from: number; to: number } }
   notes: Notes
 }
 
@@ -59,7 +59,9 @@ const artifacts: RelayWork[] = [
     description:
       "Flipped check deposit from form-first to camera-first, with on-device OCR filling in the amount through iOS Vision and Android ML Kit. Shipped live blur and lighting checks on Android, with tap to retake.",
     stack: ["React Native", "iOS Vision", "ML Kit OCR", "Android Camera"],
-    video: videos.checkDeposit,
+    // The camera is on screen from 2.5s to 7.4s. The turn starts just before
+    // each cut, so the phone is already moving when the screen changes.
+    video: { src: videos.checkDeposit, landscape: { from: 2.1, to: 7.05 } },
     notes: {
       problem:
         "The old flow asked people to type details that were already printed on the check in their hand. A poor photo also surfaced late, after the work of filling in the form was done.",
@@ -248,18 +250,18 @@ export default function RelayExperience() {
           <div
             key={artifact.title}
             className={`bg-[#F5F4F1] border border-[#E6E4DF] rounded-xl p-5 flex flex-col card-hover ${
-              artifact.video ? "gap-5 sm:col-span-2 sm:flex-row sm:gap-8" : "gap-3"
+              artifact.video ? "gap-5 sm:col-span-2 sm:flex-row sm:gap-6" : "gap-3"
             }`}
           >
             <div
-              className={`flex items-center justify-center rounded-lg border border-[#E6E4DF] bg-[#EEECE8] p-5 ${
-                artifact.video ? "sm:w-1/2" : "flex-1"
+              className={`flex items-center justify-center rounded-lg border border-[#E6E4DF] bg-[#EEECE8] ${
+                artifact.video ? "px-3 py-5 sm:w-3/5" : "flex-1 p-5"
               }`}
             >
-              {artifact.video ? <PhoneVideo src={artifact.video} label={artifact.title} /> : artifact.preview}
+              {artifact.video ? <PhoneVideo {...artifact.video} label={artifact.title} /> : artifact.preview}
             </div>
 
-            <div className={`flex flex-col gap-3 ${artifact.video ? "sm:w-1/2 sm:justify-center" : ""}`}>
+            <div className={`flex flex-col gap-3 ${artifact.video ? "sm:w-2/5 sm:justify-center" : ""}`}>
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-serif font-semibold text-base leading-snug">{artifact.title}</h4>
                 <Tag variant={artifact.domainVariant}>{artifact.domain}</Tag>

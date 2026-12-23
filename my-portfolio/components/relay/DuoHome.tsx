@@ -47,7 +47,7 @@ const HINGE_CORNER = 0.2
 const STRIP_W = 3.5
 const TAB_BAR_H = 3.4
 
-const GREEN = "#053F25"
+const GREEN = "#1C4822"
 const CREAM = "#F8F6EE"
 const LIME = "#C8E267"
 const HAIRLINE = "#E2DFD3"
