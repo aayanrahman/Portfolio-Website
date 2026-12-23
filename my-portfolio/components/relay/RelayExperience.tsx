@@ -208,7 +208,7 @@ function NotesButton({ title, onClick }: { title: string; onClick: () => void })
       type="button"
       onClick={onClick}
       aria-label={`Read engineering notes: ${title}`}
-      className="self-start py-1 text-xs text-neutral-500 underline decoration-[#CFCBC2] underline-offset-4 hover:text-[#1B1B1B] cursor-pointer"
+      className="self-start py-1 pointer-coarse:-my-2 pointer-coarse:py-3.5 text-xs text-neutral-500 underline decoration-[#CFCBC2] underline-offset-4 hover:text-[#1B1B1B] cursor-pointer"
     >
       Read engineering notes
     </button>
@@ -252,7 +252,7 @@ export default function RelayExperience() {
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {artifacts.map((artifact) => (
           <div
             key={artifact.title}

@@ -11,22 +11,54 @@ interface PhoneVideoProps {
   landscape: { from: number; to: number }
 }
 
+const TURN_MS = 700
+
+/**
+ * Turns the phone anticlockwise by up to 90 degrees, scaled so that its tilted
+ * outline fits the box around it at every angle.
+ */
+function pose(phone: HTMLElement, box: HTMLElement, turned: number) {
+  const degrees = 90 * turned * turned * (3 - 2 * turned)
+  const angle = (degrees * Math.PI) / 180
+  const { offsetWidth: w, offsetHeight: h } = phone
+  const width = w * Math.cos(angle) + h * Math.sin(angle)
+  const height = w * Math.sin(angle) + h * Math.cos(angle)
+  const scale = Math.min(1, box.clientWidth / width, box.clientHeight / height)
+  return `rotate(${-degrees.toFixed(2)}deg) scale(${scale.toFixed(4)})`
+}
+
 /** A portrait screen recording in a phone frame. Click to pause or play. */
 export default function PhoneVideo({ src, label, landscape: { from, to } }: PhoneVideoProps) {
   const ref = useRef<HTMLVideoElement>(null)
+  const box = useRef<HTMLButtonElement>(null)
+  const phone = useRef<HTMLSpanElement>(null)
   const [paused, setPaused] = useState(false)
-  const [sideways, setSideways] = useState(false)
 
   // timeupdate only fires about four times a second, which is late enough to
-  // see the camera screen on its side, so the clock is read every frame.
+  // see the camera screen on its side, so the clock is read every frame. The
+  // turn is drawn here too, as one transform. Separate CSS transitions for
+  // rotate and scale leave the browser to combine them, and cannot keep the
+  // phone inside its box partway through.
   useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)")
     let frame = 0
-    const read = () => {
+    let last: number | undefined
+    let turned = 0 // 0 is upright, 1 is on its side.
+    let drawn = ""
+    const draw = (now: number) => {
       const time = ref.current?.currentTime ?? 0
-      setSideways(time >= from && time < to)
-      frame = requestAnimationFrame(read)
+      const target = time >= from && time < to ? 1 : 0
+      const step = still.matches ? 1 : (now - (last ?? now)) / TURN_MS
+      last = now
+      turned = target > turned ? Math.min(target, turned + step) : Math.max(target, turned - step)
+
+      if (phone.current && box.current) {
+        const next = pose(phone.current, box.current, turned)
+        if (next !== drawn) phone.current.style.transform = drawn = next
+      }
+      frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(read)
+    frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
   }, [from, to])
 
@@ -39,23 +71,13 @@ export default function PhoneVideo({ src, label, landscape: { from, to } }: Phon
 
   return (
     <button
+      ref={box}
       type="button"
       onClick={toggle}
       aria-label={`${paused ? "Play" : "Pause"} video: ${label}`}
-      className="relative flex h-[27.5rem] w-full cursor-pointer items-center justify-center rounded-md [container-type:inline-size]"
+      className="relative flex h-[27.5rem] w-full min-w-0 cursor-pointer items-center justify-center rounded-md"
     >
-      <PhoneFrame
-        className="h-full shrink-0 motion-reduce:!transition-none"
-        // On its side the phone is as wide as it was tall. tan(atan2()) divides
-        // two lengths, giving the scale that fits it to the space available.
-        // It shrinks early and grows back late, because its diagonal is widest
-        // partway through the turn.
-        style={{
-          rotate: sideways ? "-90deg" : "0deg",
-          scale: sideways ? "min(1, tan(atan2(94cqw, 27.5rem)))" : "1",
-          transition: `rotate 700ms ease-in-out, scale 350ms ease-in-out ${sideways ? "0ms" : "350ms"}`,
-        }}
-      >
+      <PhoneFrame ref={phone} className="h-full shrink-0 will-change-transform">
         <video
           ref={ref}
           autoPlay
