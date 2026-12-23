@@ -16,7 +16,7 @@ export default function Segmented<T extends string | number>({ label, options, v
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onSelect(option.value)}
-          className={`${fill ? "flex-1 px-1" : "px-3"} py-2 text-xs whitespace-nowrap cursor-pointer first:rounded-l-md last:rounded-r-md ${
+          className={`${fill ? "flex-1 px-1" : "px-3"} py-2 pointer-coarse:py-3.5 text-xs whitespace-nowrap cursor-pointer first:rounded-l-md last:rounded-r-md ${
             option.value === value ? "bg-[#EEECE8] text-[#1B1B1B] font-medium" : "text-neutral-500 hover:text-[#1B1B1B]"
           }`}
         >

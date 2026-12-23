@@ -190,3 +190,20 @@
   border-radius: 50%;
   background: #fcfcfa;
 }
+
+@media (pointer: coarse) {
+  .hinge-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+
+  .hinge-range::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .hinge-range::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
+}

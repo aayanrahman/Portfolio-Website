@@ -104,7 +104,7 @@ export function OtaPreview() {
             onClick={() => {
               if (!running) setPassed(0)
             }}
-            className={`rounded-md border border-[#D8D5CD] px-2.5 py-1.5 text-[11px] ${
+            className={`rounded-md border border-[#D8D5CD] px-2.5 py-1.5 pointer-coarse:px-4 pointer-coarse:py-3.5 text-[11px] ${
               running ? "text-neutral-400 cursor-default" : "text-[#1B1B1B] hover:bg-[#EEECE8] cursor-pointer"
             }`}
           >
