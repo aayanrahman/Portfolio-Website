@@ -2,17 +2,14 @@
 
 import { useState, type ReactNode } from "react"
 import Tag from "@/components/Tag"
-import { videos } from "@/lib/images"
+import { experienceImages, videos } from "@/lib/images"
 import DuoHome from "./DuoHome"
 import EngineeringNotes, { type Notes } from "./EngineeringNotes"
 import PhoneVideo from "./PhoneVideo"
-import {
-  OtaPreview,
-  RtpPreview,
-  UpgradePreview,
-  // TODO: Uncomment once Zelle launches publicly
-  // ZellePreview,
-} from "./previews"
+import Screenshot, { type Shot } from "./Screenshot"
+import UpgradeDiff from "./UpgradeDiff"
+// TODO: Uncomment once Zelle launches publicly
+// import { ZellePreview } from "./previews"
 
 type RelayWork = {
   title: string
@@ -21,6 +18,7 @@ type RelayWork = {
   description: string
   stack: string[]
   preview?: ReactNode
+  screenshot?: Shot
   /** Portrait recording. Makes the card wide, with the phone beside the copy. */
   video?: { src: string; landscape: { from: number; to: number } }
   notes: Notes
@@ -122,7 +120,13 @@ const artifacts: RelayWork[] = [
     description:
       "Owned production over-the-air releases for the mobile app. Designed a workflow where commenting /ota on a pull request ships a JavaScript fix safely, without waiting on App Store review.",
     stack: ["GitHub Actions", "CI/CD", "OTA Releases"],
-    preview: <OtaPreview />,
+    screenshot: {
+      src: experienceImages.relay.ota,
+      width: 1400,
+      height: 956,
+      enlarged: "w-[max(44rem,min(60rem,100vw-4rem))]",
+      alt: "GitHub pull request: aayanrahman comments /ota ios dry-run, github-actions replies with the OTA dry-run plan for ota/1.0.0, then aayanrahman comments /ota ios",
+    },
     notes: {
       problem:
         "An over-the-air update replaces JavaScript but not native code. If a bundle expects native code that the installed app does not have, a quick fix can become a crash.",
@@ -149,7 +153,13 @@ const artifacts: RelayWork[] = [
     description:
       "Shipped mobile support for inbound Real-Time Payments, so instant transfers appear natively alongside ACH. Made payment errors clearer by showing ineligible savings accounts as disabled instead of leaving people to guess.",
     stack: ["React Native", "GraphQL", "Core Banking"],
-    preview: <RtpPreview />,
+    screenshot: {
+      src: experienceImages.relay.rtp,
+      width: 1179,
+      height: 1122,
+      enlarged: "w-[min(36rem,100vw-4rem)]",
+      alt: "Relay transaction details for a received RTP: +$102.00 from Sandbox Simulated Counterparty, with a status timeline showing the payment initiated and settled on Nov 11, 2026",
+    },
     notes: {
       problem:
         "Instant transfers needed to read as their own payment type while sitting in the same activity people already use for ACH. Separately, some savings accounts cannot be used for certain payments, and the app needed to say so clearly.",
@@ -172,7 +182,7 @@ const artifacts: RelayWork[] = [
     description:
       "Upgraded React Native from 0.86 to 0.88.1 and moved iOS to the UIScene lifecycle, including cold-start push handling. Bumped CI to Xcode 27 and unblocked mobile release builds.",
     stack: ["React Native", "Swift / iOS", "Xcode", "Detox"],
-    preview: <UpgradePreview />,
+    preview: <UpgradeDiff />,
     notes: {
       problem:
         "The framework, the iOS app lifecycle, and the build toolchain all had to move, and each one can break a release build. The app also had to keep working for someone opening it from a notification.",
@@ -260,21 +270,27 @@ export default function RelayExperience() {
               artifact.video ? "gap-5 sm:col-span-2 lg:col-span-3 sm:flex-row sm:gap-6" : "gap-3"
             }`}
           >
-            <div
-              className={`flex items-center justify-center rounded-lg border border-[#E6E4DF] bg-[#EEECE8] ${
-                artifact.video ? "px-3 py-5 sm:w-3/5" : "flex-1 p-5"
-              }`}
-            >
-              {artifact.video ? <PhoneVideo {...artifact.video} label={artifact.title} /> : artifact.preview}
-            </div>
+            {artifact.screenshot ? (
+              <Screenshot shot={artifact.screenshot} title={artifact.title} />
+            ) : (
+              <div
+                className={`flex items-center justify-center rounded-lg border border-[#E6E4DF] ${
+                  artifact.video ? "bg-[#EEECE8] px-3 py-5 sm:w-3/5" : "min-h-84 shrink-0 bg-[#F5F4F1] px-3 py-8"
+                }`}
+              >
+                {artifact.video ? <PhoneVideo {...artifact.video} label={artifact.title} /> : artifact.preview}
+              </div>
+            )}
 
-            <div className={`flex flex-col gap-3 ${artifact.video ? "sm:w-2/5 sm:justify-center" : ""}`}>
+            <div className={`flex flex-col gap-3 ${artifact.video ? "sm:w-2/5 sm:justify-center" : "flex-1"}`}>
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-serif font-semibold text-base leading-snug">{artifact.title}</h4>
                 <Tag variant={artifact.domainVariant}>{artifact.domain}</Tag>
               </div>
               <p className="text-xs text-neutral-600 leading-relaxed">{artifact.description}</p>
-              <Stack items={artifact.stack} />
+              <div className={artifact.video ? undefined : "flex-1"}>
+                <Stack items={artifact.stack} />
+              </div>
               <NotesButton title={artifact.title} onClick={() => setOpen(artifact)} />
             </div>
           </div>
