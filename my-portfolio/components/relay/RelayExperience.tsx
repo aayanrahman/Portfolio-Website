@@ -7,6 +7,7 @@ import DuoHome from "./DuoHome"
 import EngineeringNotes, { type Notes } from "./EngineeringNotes"
 import PhoneVideo from "./PhoneVideo"
 import Screenshot, { type Shot } from "./Screenshot"
+import UpgradeDiff from "./UpgradeDiff"
 // TODO: Uncomment once Zelle launches publicly
 // import { ZellePreview } from "./previews"
 
@@ -123,7 +124,6 @@ const artifacts: RelayWork[] = [
       src: experienceImages.relay.ota,
       width: 1400,
       height: 956,
-      frame: "framed",
       enlarged: "w-[max(44rem,min(60rem,100vw-4rem))]",
       alt: "GitHub pull request: aayanrahman comments /ota ios dry-run, github-actions replies with the OTA dry-run plan for ota/1.0.0, then aayanrahman comments /ota ios",
     },
@@ -157,7 +157,6 @@ const artifacts: RelayWork[] = [
       src: experienceImages.relay.rtp,
       width: 1179,
       height: 1122,
-      frame: "framed",
       enlarged: "w-[min(36rem,100vw-4rem)]",
       alt: "Relay transaction details for a received RTP: +$102.00 from Sandbox Simulated Counterparty, with a status timeline showing the payment initiated and settled on Nov 11, 2026",
     },
@@ -183,14 +182,7 @@ const artifacts: RelayWork[] = [
     description:
       "Upgraded React Native from 0.86 to 0.88.1 and moved iOS to the UIScene lifecycle, including cold-start push handling. Bumped CI to Xcode 27 and unblocked mobile release builds.",
     stack: ["React Native", "Swift / iOS", "Xcode", "Detox"],
-    screenshot: {
-      src: experienceImages.relay.rnIos27,
-      width: 1176,
-      height: 832,
-      frame: "plain",
-      enlarged: "w-[max(40rem,min(54rem,100vw-4rem))]",
-      alt: "Relay login screen side by side: letterboxed with a black strip on Xcode 26, and filling the whole screen on Xcode 27.2 with iOS 27 and React Native 0.88.1",
-    },
+    preview: <UpgradeDiff />,
     notes: {
       problem:
         "The framework, the iOS app lifecycle, and the build toolchain all had to move, and each one can break a release build. The app also had to keep working for someone opening it from a notification.",
@@ -282,8 +274,8 @@ export default function RelayExperience() {
               <Screenshot shot={artifact.screenshot} title={artifact.title} />
             ) : (
               <div
-                className={`flex items-center justify-center rounded-lg border border-[#E6E4DF] bg-[#EEECE8] ${
-                  artifact.video ? "px-3 py-5 sm:w-3/5" : "flex-1 p-5"
+                className={`flex items-center justify-center rounded-lg border border-[#E6E4DF] ${
+                  artifact.video ? "bg-[#EEECE8] px-3 py-5 sm:w-3/5" : "min-h-84 shrink-0 bg-[#F5F4F1] px-3 py-8"
                 }`}
               >
                 {artifact.video ? <PhoneVideo {...artifact.video} label={artifact.title} /> : artifact.preview}

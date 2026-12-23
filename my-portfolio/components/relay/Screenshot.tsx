@@ -10,11 +10,6 @@ export type Shot = {
   alt: string
   width: number
   height: number
-  /**
-   * framed: a border and rounded corners, for images with their own background.
-   * plain: for images that already sit on the stage colour.
-   */
-  frame: "framed" | "plain"
   /** Width when enlarged. Narrower screens scroll sideways instead of shrinking the text. */
   enlarged: string
 }
@@ -49,7 +44,7 @@ function Enlarged({ shot, title, onClose }: { shot: Shot; title: string; onClose
             alt={shot.alt}
             width={shot.width}
             height={shot.height}
-            className={cn("h-auto max-w-none", shot.frame !== "plain" && "rounded-lg border border-[#D8D5CD]", shot.enlarged)}
+            className={cn("h-auto max-w-none rounded-lg border border-[#D8D5CD]", shot.enlarged)}
           />
         </div>
       </div>
@@ -60,7 +55,7 @@ function Enlarged({ shot, title, onClose }: { shot: Shot; title: string; onClose
 /** A screenshot on a fixed-height stage. Click to enlarge. */
 export default function Screenshot({ shot, title }: { shot: Shot; title: string }) {
   const [open, setOpen] = useState(false)
-  const { src, alt, width, height, frame } = shot
+  const { src, alt, width, height } = shot
 
   return (
     <>
@@ -76,7 +71,7 @@ export default function Screenshot({ shot, title }: { shot: Shot; title: string 
           width={width}
           height={height}
           loading="lazy"
-          className={cn("h-auto max-h-full w-auto max-w-full object-contain", frame === "framed" && "rounded-md border border-[#D8D5CD]")}
+          className="h-auto max-h-full w-auto max-w-full rounded-md border border-[#D8D5CD] object-contain"
         />
         <Maximize2
           aria-hidden="true"
