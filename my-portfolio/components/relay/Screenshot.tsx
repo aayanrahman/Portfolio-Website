@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { Maximize2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
-import PhoneFrame from "./PhoneFrame"
 import useModal from "./useModal"
 
 export type Shot = {
@@ -12,11 +11,10 @@ export type Shot = {
   width: number
   height: number
   /**
-   * phone: a portrait screen in a phone that runs off the bottom of the stage.
    * framed: a border and rounded corners, for images with their own background.
    * plain: for images that already sit on the stage colour.
    */
-  frame: "phone" | "framed" | "plain"
+  frame: "framed" | "plain"
   /** Width when enlarged. Narrower screens scroll sideways instead of shrinking the text. */
   enlarged: string
 }
@@ -63,30 +61,23 @@ function Enlarged({ shot, title, onClose }: { shot: Shot; title: string; onClose
 export default function Screenshot({ shot, title }: { shot: Shot; title: string }) {
   const [open, setOpen] = useState(false)
   const { src, alt, width, height, frame } = shot
-  const image = { src, width, height, loading: "lazy" } as const
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn(
-          "group relative flex h-84 w-full shrink-0 cursor-pointer justify-center overflow-hidden rounded-lg border border-[#E6E4DF] bg-[#F5F4F1]",
-          frame === "phone" ? "items-start pt-4" : "items-center p-3",
-        )}
+        className="group relative flex h-84 w-full shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-[#E6E4DF] bg-[#F5F4F1] px-3 py-8"
       >
         <span className="sr-only">Enlarge screenshot: </span>
-        {frame === "phone" ? (
-          <PhoneFrame className="w-50 shrink-0">
-            <img {...image} alt={alt} className="absolute inset-x-0 top-0 h-auto w-full" />
-          </PhoneFrame>
-        ) : (
-          <img
-            {...image}
-            alt={alt}
-            className={cn("h-auto max-h-full w-full object-contain", frame === "framed" && "rounded-md border border-[#D8D5CD]")}
-          />
-        )}
+        <img
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          className={cn("h-auto max-h-full w-auto max-w-full object-contain", frame === "framed" && "rounded-md border border-[#D8D5CD]")}
+        />
         <Maximize2
           aria-hidden="true"
           strokeWidth={1.5}

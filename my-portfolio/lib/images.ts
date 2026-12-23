@@ -21,7 +21,7 @@ export const experienceImages = {
       timeline: asset("/images/experience/relay/zelle-timeline.webp"),
     },
     ota:     asset("/images/experience/relay/card-ota.webp"),
-    rtp:     asset("/images/experience/relay/card-rtp.webp"),
+    rtp:     asset("/images/experience/relay/card-rtp.png"),
     rnIos27: asset("/images/experience/relay/card-rn-ios27.webp"),
   },
   gravity: {

@@ -155,11 +155,11 @@ const artifacts: RelayWork[] = [
     stack: ["React Native", "GraphQL", "Core Banking"],
     screenshot: {
       src: experienceImages.relay.rtp,
-      width: 471,
-      height: 872,
-      frame: "phone",
-      enlarged: "w-[min(26rem,100vw-4rem)]",
-      alt: "Relay new payment screen asking which account to pay from, with savings accounts disabled and marked not available for external payments",
+      width: 1179,
+      height: 1122,
+      frame: "framed",
+      enlarged: "w-[min(36rem,100vw-4rem)]",
+      alt: "Relay transaction details for a received RTP: +$102.00 from Sandbox Simulated Counterparty, with a status timeline showing the payment initiated and settled on Nov 11, 2026",
     },
     notes: {
       problem:
