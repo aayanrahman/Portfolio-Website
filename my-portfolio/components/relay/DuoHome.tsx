@@ -1,0 +1,578 @@
+"use client"
+
+import {
+  memo,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react"
+import {
+  ArrowLeftRight,
+  Camera,
+  ChevronRight,
+  ChevronUp,
+  CircleDollarSign,
+  CreditCard,
+  House,
+  Info,
+  Layers,
+  Plus,
+  ReceiptText,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  Wifi,
+  type LucideIcon,
+} from "lucide-react"
+
+type Layout = "before" | "after"
+
+// The whole device is sized in one unit that tracks the stage width (--u), so
+// it scales down to a phone without a resize listener. Proportions are measured
+// from the Xcode simulator.
+const u = (n: number) => `calc(var(--u) * ${n})`
+
+const HALF_W = 20
+const HEIGHT = 28.5
+const DEPTH = 0.6
+const FRAME = 0.2
+const BEZEL = 0.4
+const CORNER = 3.1
+const HINGE_CORNER = 0.2
+const STRIP_W = 3.5
+const TAB_BAR_H = 3.4
+
+const GREEN = "#053F25"
+const CREAM = "#F8F6EE"
+const LIME = "#C8E267"
+const HAIRLINE = "#E2DFD3"
+const ALUMINUM = "#58585A"
+
+const PRESETS = [
+  { label: "Folded", value: 0 },
+  { label: "Half-Fold", value: 120 },
+  { label: "Unfolded", value: 180 },
+]
+
+const LAYOUTS: { label: string; value: Layout }[] = [
+  { label: "Before", value: "before" },
+  { label: "After", value: "after" },
+]
+
+const TABS: { label: string; Icon: LucideIcon }[] = [
+  { label: "Home", Icon: House },
+  { label: "Accounts", Icon: Layers },
+  { label: "Cards", Icon: CreditCard },
+  { label: "Payments", Icon: CircleDollarSign },
+  { label: "Settings", Icon: Settings },
+]
+
+const ACTIONS: { label: string; Icon: LucideIcon }[] = [
+  { label: "Deposit Check", Icon: Camera },
+  { label: "Move Money", Icon: ArrowLeftRight },
+  { label: "Request Money", Icon: ReceiptText },
+  { label: "Add Money", Icon: CircleDollarSign },
+]
+
+const BALANCE = "$48,210.35"
+
+/* ---------- Relay Home screen ---------- */
+
+function Icon({ of: Glyph, size, stroke = 1.5 }: { of: LucideIcon; size: number; stroke?: number }) {
+  return <Glyph strokeWidth={stroke} className="shrink-0" style={{ width: u(size), height: u(size) }} />
+}
+
+function Tabs() {
+  return TABS.map((tab, i) => (
+    <div
+      key={tab.label}
+      className="flex flex-col items-center"
+      style={{ gap: u(0.15), color: i === 0 ? LIME : CREAM, fontSize: u(0.58), lineHeight: 1.3 }}
+    >
+      <Icon of={tab.Icon} size={1.15} stroke={1.3} />
+      {tab.label}
+    </div>
+  ))
+}
+
+function StatusRing() {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" style={{ width: u(1.8), height: u(1.8) }}>
+      <path d="M7.5 28.5a15 15 0 1 1 21 0" strokeWidth="2.4" strokeLinecap="round" />
+      <g fill="currentColor" stroke="none" opacity="0.45">
+        <circle cx="12.5" cy="32" r="1.1" />
+        <circle cx="18" cy="33.2" r="1.1" />
+        <circle cx="23.5" cy="32" r="1.1" />
+      </g>
+      <Wifi x="10" y="9.5" width="16" height="16" strokeWidth="3" />
+    </svg>
+  )
+}
+
+function Banner({ title, detail, height }: { title: string; detail: string; height: number }) {
+  return (
+    <div
+      className="flex shrink-0 items-center justify-between"
+      style={{ height: u(height), padding: `0 ${u(0.7)}`, background: LIME, borderRadius: u(0.15), gap: u(0.8) }}
+    >
+      <div style={{ lineHeight: 1.35 }}>
+        <div className="font-semibold" style={{ fontSize: u(0.66) }}>{title}</div>
+        <div style={{ fontSize: u(0.54), opacity: 0.8 }}>{detail}</div>
+      </div>
+      <Icon of={ChevronRight} size={0.9} />
+    </div>
+  )
+}
+
+function RoundButton({ of: Glyph }: { of: LucideIcon }) {
+  return (
+    <div
+      className="flex items-center justify-center rounded-full"
+      style={{ width: u(1.75), height: u(1.75), border: `1px solid ${GREEN}` }}
+    >
+      <Icon of={Glyph} size={0.85} />
+    </div>
+  )
+}
+
+/** `wide` is the open inner display; otherwise this is the cover display. */
+const HomeScreen = memo(function HomeScreen({ wide, layout }: { wide: boolean; layout: Layout }) {
+  const after = layout === "after"
+  return (
+    <div className="absolute inset-0" style={{ background: after ? GREEN : "#000", color: GREEN }}>
+      <div
+        className="absolute left-0 top-0 flex flex-col overflow-hidden"
+        style={{
+          right: u(STRIP_W),
+          bottom: 0,
+          background: CREAM,
+          borderRadius: after ? 0 : `0 ${u(1.5)} ${u(1.5)} 0`,
+        }}
+      >
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden" style={{ paddingTop: u(1.2) }}>
+          <div className="flex shrink-0 flex-col" style={{ padding: `0 ${u(0.8)}`, gap: u(0.65) }}>
+            <Banner title="Snap receipts from your texts" detail="Enable SMS receipts" height={2.8} />
+            <Banner
+              title="Switch your business purchases in seconds"
+              detail="Set your Relay card as the default across multiple merchants at once."
+              height={wide ? 2.8 : 4}
+            />
+          </div>
+
+          <div className="shrink-0" style={{ padding: `${u(1.2)} ${u(0.8)} 0` }}>
+            <div className="font-serif font-bold tracking-tight" style={{ fontSize: u(1.3), lineHeight: 1.3 }}>
+              Northwind Coffee Co.
+            </div>
+            <div
+              className="flex items-center font-semibold"
+              style={{ marginTop: u(0.8), gap: u(0.3), fontSize: u(0.6), lineHeight: 1.3 }}
+            >
+              Available balance <Icon of={Info} size={0.7} />
+            </div>
+            <div
+              className="flex items-center justify-between"
+              style={{ padding: `${u(0.3)} 0 ${u(0.55)}`, borderBottom: `1px solid ${HAIRLINE}` }}
+            >
+              <span className="font-serif tabular-nums" style={{ fontSize: u(1.4), lineHeight: 1.3 }}>{BALANCE}</span>
+              <Icon of={ChevronUp} size={1} stroke={2} />
+            </div>
+            {wide && (
+              <div
+                className="flex items-center justify-between"
+                style={{ height: u(2.2), fontSize: u(0.6), borderBottom: `1px solid ${HAIRLINE}` }}
+              >
+                <span className="flex items-center" style={{ gap: u(0.3) }}>
+                  Total balance <Icon of={Info} size={0.7} />
+                </span>
+                <span className="tabular-nums">{BALANCE}</span>
+              </div>
+            )}
+          </div>
+
+          <div
+            className="grid shrink-0 grid-cols-4 text-center font-medium"
+            style={{ padding: `${u(1.4)} ${u(0.6)} ${u(1.1)}`, fontSize: u(0.6), lineHeight: 1.35 }}
+          >
+            {ACTIONS.map((action) => (
+              <div key={action.label} className="flex flex-col items-center" style={{ gap: u(0.5) }}>
+                <div
+                  className="flex items-center justify-center rounded-full"
+                  style={{ width: u(2.3), height: u(2.3), background: LIME }}
+                >
+                  <Icon of={action.Icon} size={0.95} />
+                </div>
+                <span style={{ maxWidth: wide ? undefined : u(3) }}>{action.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div
+            className="relative flex-1"
+            style={{ background: "#FFFEFA", borderRadius: `${u(1)} ${u(1)} 0 0`, padding: `${u(0.9)} ${u(0.8)} 0` }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-serif font-bold" style={{ fontSize: u(0.85) }}>Pending transactions</span>
+              <span className="flex" style={{ gap: u(0.3) }}>
+                <RoundButton of={Search} />
+                <RoundButton of={SlidersHorizontal} />
+              </span>
+            </div>
+            <div
+              className="absolute flex items-center justify-center rounded-full"
+              style={{
+                width: u(1.9),
+                height: u(1.9),
+                right: u(0.75),
+                top: u(-1.2),
+                background: CREAM,
+                boxShadow: `0 ${u(0.05)} ${u(0.3)} rgba(27,27,27,0.12)`,
+              }}
+            >
+              <Icon of={Plus} size={0.95} />
+            </div>
+          </div>
+        </div>
+
+        {!after && (
+          <div
+            className="flex shrink-0 items-center justify-around"
+            style={{ height: u(TAB_BAR_H), background: GREEN, padding: `0 ${u(0.4)}` }}
+          >
+            <Tabs />
+          </div>
+        )}
+      </div>
+
+      <div
+        className="absolute inset-y-0 right-0 flex flex-col items-center"
+        style={{ width: u(STRIP_W), padding: `${u(wide ? 1.3 : 1.1)} 0 ${u(2)}` }}
+      >
+        {!wide && (
+          <div className="shrink-0 rounded-full bg-black" style={{ width: u(1.5), height: u(1.5), marginBottom: u(0.7) }} />
+        )}
+        <div
+          className="flex flex-col items-center font-semibold text-white"
+          style={{ fontSize: u(0.72), lineHeight: 1.3, gap: u(0.3) }}
+        >
+          1:06
+          <StatusRing />
+        </div>
+        {after && (
+          <div className="mt-auto flex flex-col" style={{ gap: u(0.6) }}>
+            <Tabs />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+})
+
+/* ---------- Hardware ---------- */
+
+const rad = (deg: number) => (deg * Math.PI) / 180
+// Fixed precision keeps server and client markup identical.
+const fix = (n: number) => Number(n.toFixed(3))
+
+// A slight turn when closed, so the spine shows as it does in the simulator.
+const CLOSED_TURN = 7
+
+/**
+ * Both halves rotate about the spine. Above 90 degrees they open symmetrically
+ * toward the viewer. Below it the whole device also turns, so the back of the
+ * left half (the cover display) finishes facing front.
+ */
+function pose(angle: number) {
+  const swing = 180 - angle
+  const t = Math.min(angle / 90, 1)
+  const right = angle >= 90 ? -swing / 2 : CLOSED_TURN - (45 + CLOSED_TURN) * t * t * (3 - 2 * t)
+  const left = swing + right
+  const leftEdge = -HALF_W * Math.cos(rad(left))
+  const rightEdge = HALF_W * Math.cos(rad(right))
+  return {
+    left: fix(left),
+    right: fix(right),
+    // Keeps the silhouette centred on the stage as its width changes.
+    shift: fix(-(Math.min(0, leftEdge) + Math.max(rightEdge, leftEdge)) / 2),
+    fold: fix(Math.sin(rad(Math.min(swing, 90)))),
+  }
+}
+
+/** Aluminium frame, black bezel, then glass. `spine` is the hinge side. */
+function Panel({
+  spine,
+  children,
+  style,
+}: {
+  spine: "left" | "right"
+  children: ReactNode
+  style?: CSSProperties
+}) {
+  const corners = (outer: number, hinge: number) =>
+    spine === "right"
+      ? `${u(outer)} ${u(hinge)} ${u(hinge)} ${u(outer)}`
+      : `${u(hinge)} ${u(outer)} ${u(outer)} ${u(hinge)}`
+  const inset = (n: number, hinge: number) =>
+    spine === "right" ? `${u(n)} ${u(hinge)} ${u(n)} ${u(n)}` : `${u(n)} ${u(n)} ${u(n)} ${u(hinge)}`
+  const cover = style !== undefined
+
+  return (
+    <div
+      className="absolute inset-0 [backface-visibility:hidden]"
+      style={{
+        background: `linear-gradient(#6A6A6C, ${ALUMINUM} 8%, #48484A 92%, #5E5E60)`,
+        borderRadius: corners(CORNER, HINGE_CORNER),
+        padding: inset(FRAME, cover ? FRAME : 0),
+        ...style,
+      }}
+    >
+      <div
+        className="h-full bg-black"
+        style={{ borderRadius: corners(CORNER - FRAME, HINGE_CORNER), padding: inset(BEZEL, cover ? BEZEL : 0) }}
+      >
+        <div
+          className="relative h-full overflow-hidden"
+          style={{ borderRadius: corners(CORNER - FRAME - BEZEL, cover ? 0.4 : 0) }}
+        >
+          {children}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function InnerHalf({ side, fold, layout }: { side: "left" | "right"; fold: number; layout: Layout }) {
+  const left = side === "left"
+  return (
+    <Panel spine={left ? "right" : "left"}>
+      <div className="absolute inset-y-0" style={{ width: "200%", left: left ? 0 : "-100%" }}>
+        <HomeScreen wide layout={layout} />
+      </div>
+      <div className="absolute inset-0 bg-[#1B1B1B]" style={{ opacity: fix(fold * (left ? 0.05 : 0.1)) }} />
+      <div
+        className="absolute inset-0"
+        style={{
+          opacity: fix(0.12 + fold * 0.88),
+          background: `linear-gradient(to ${left ? "left" : "right"}, rgba(27,27,27,0.24), rgba(27,27,27,0.07) 9%, rgba(27,27,27,0) 34%)`,
+        }}
+      />
+    </Panel>
+  )
+}
+
+/** Side wall of a half, running back from the glass by DEPTH. */
+function Wall({ at }: { at: "0%" | "100%" }) {
+  return (
+    <div
+      className="absolute"
+      style={{
+        left: at,
+        top: u(0.2),
+        bottom: u(0.2),
+        width: u(DEPTH),
+        background: "#3E3E40",
+        transformOrigin: "left",
+        transform: "rotateY(90deg)",
+      }}
+    />
+  )
+}
+
+function Button({ style }: { style: CSSProperties }) {
+  return (
+    <div
+      className="absolute"
+      style={{ background: "#48484A", borderRadius: u(0.08), transform: `translateZ(${u(-DEPTH / 2)})`, ...style }}
+    />
+  )
+}
+
+function Device({
+  angle,
+  layout,
+  dragHandlers,
+}: {
+  angle: number
+  layout: Layout
+  dragHandlers: HTMLAttributes<HTMLDivElement>
+}) {
+  const { left, right, shift, fold } = pose(angle)
+  const half: CSSProperties = { width: u(HALF_W), height: u(HEIGHT), transformStyle: "preserve-3d" }
+
+  return (
+    <div style={{ perspective: u(150) }}>
+      {/* This flat plane cuts in front of the turned halves, so it must not take the pointer. */}
+      <div
+        className="pointer-events-none relative"
+        style={{
+          width: u(HALF_W * 2),
+          height: u(HEIGHT),
+          transformStyle: "preserve-3d",
+          transform: `translateX(${u(shift)})`,
+        }}
+      >
+        <div
+          className="absolute right-0 top-0"
+          style={{ ...half, transformOrigin: "left center", transform: `rotateY(${right}deg)` }}
+        >
+          <Button style={{ top: u(-0.13), left: u(9), width: u(2.6), height: u(0.3) }} />
+          <Button style={{ top: u(-0.13), left: u(12.2), width: u(2.6), height: u(0.3) }} />
+          <Button style={{ right: u(-0.13), top: u(8.2), width: u(0.3), height: u(4.4) }} />
+          <InnerHalf side="right" fold={fold} layout={layout} />
+          <Wall at="0%" />
+        </div>
+        <div
+          {...dragHandlers}
+          className="pointer-events-auto absolute left-0 top-0 cursor-grab touch-pan-y active:cursor-grabbing"
+          style={{ ...half, transformOrigin: "right center", transform: `rotateY(${left}deg)` }}
+        >
+          <InnerHalf side="left" fold={fold} layout={layout} />
+          <Wall at="100%" />
+          <Panel spine="left" style={{ transform: `translateZ(${u(-DEPTH)}) rotateY(180deg)` }}>
+            <HomeScreen wide={false} layout={layout} />
+          </Panel>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Controls ---------- */
+
+function Segmented<T extends string | number>({
+  label,
+  options,
+  value,
+  onSelect,
+}: {
+  label: string
+  options: { label: string; value: T }[]
+  value: T
+  onSelect: (value: T) => void
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex border border-[#E6E4DF] rounded-md divide-x divide-[#E6E4DF] bg-[#FCFCFA]">
+      {options.map((option) => (
+        <button
+          key={option.label}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => onSelect(option.value)}
+          className={`px-3 py-2 text-xs whitespace-nowrap cursor-pointer first:rounded-l-md last:rounded-r-md ${
+            option.value === value ? "bg-[#EEECE8] text-[#1B1B1B] font-medium" : "text-neutral-500 hover:text-[#1B1B1B]"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function describe(layout: Layout) {
+  return layout === "before"
+    ? "Before: a dead black strip on the right, with the tab bar taking height from the bottom."
+    : "After: the strip becomes the tab bar, and Home gets its full height back."
+}
+
+export default function DuoHome() {
+  const [angle, setAngle] = useState(180)
+  const [target, setTarget] = useState(180)
+  const [layout, setLayout] = useState<Layout>("after")
+  const frame = useRef(0)
+  const drag = useRef<{ x: number; angle: number; travel: number } | null>(null)
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+
+  const jumpTo = (next: number) => {
+    cancelAnimationFrame(frame.current)
+    setTarget(next)
+    setAngle(next)
+  }
+
+  const foldTo = (next: number) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      jumpTo(next)
+      return
+    }
+    cancelAnimationFrame(frame.current)
+    setTarget(next)
+    const from = angle
+    const duration = 350 + Math.abs(next - from) * 3
+    let start: number | undefined
+    const step = (now: number) => {
+      start ??= now
+      const t = Math.min((now - start) / duration, 1)
+      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
+      setAngle(from + (next - from) * eased)
+      if (t < 1) frame.current = requestAnimationFrame(step)
+    }
+    frame.current = requestAnimationFrame(step)
+  }
+
+  const endDrag = () => {
+    drag.current = null
+  }
+
+  const dragHandlers = {
+    onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0) return
+      e.currentTarget.setPointerCapture(e.pointerId)
+      jumpTo(angle)
+      // offsetWidth ignores the 3D transform, so this is the half's true width.
+      drag.current = { x: e.clientX, angle, travel: e.currentTarget.offsetWidth * 1.5 }
+    },
+    onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!drag.current) return
+      const { x, angle: from, travel } = drag.current
+      jumpTo(Math.max(0, Math.min(180, from - ((e.clientX - x) / travel) * 180)))
+    },
+    onPointerUp: endDrag,
+    onPointerCancel: endDrag,
+  }
+
+  const caption = describe(layout)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="[container-type:inline-size] rounded-lg overflow-hidden border border-[#E6E4DF] bg-[#EEECE8]">
+        <div
+          role="img"
+          aria-label={`Relay Home screen on an iPhone Duo with sample data. ${caption}`}
+          className="flex items-center justify-center py-[5cqw] [--u:2.3cqw] sm:[--u:2.05cqw]"
+        >
+          <div aria-hidden="true" className="select-none">
+            <Device angle={angle} layout={layout} dragHandlers={dragHandlers} />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Segmented
+          label="Fold position"
+          options={PRESETS}
+          value={target}
+          onSelect={foldTo}
+        />
+        <Segmented label="Tab bar design" options={LAYOUTS} value={layout} onSelect={setLayout} />
+        <label className="flex flex-1 items-center gap-3 min-w-40">
+          <span className="sr-only">Hinge angle</span>
+          <input
+            type="range"
+            min={0}
+            max={180}
+            value={Math.round(angle)}
+            aria-valuetext={`${Math.round(angle)} degrees`}
+            onChange={(e) => jumpTo(Number(e.target.value))}
+            className="hinge-range"
+          />
+          <span className="w-9 text-right text-xs tabular-nums text-neutral-500">{Math.round(angle)}°</span>
+        </label>
+      </div>
+      <p aria-live="polite" className="text-xs text-neutral-500 leading-relaxed">{caption}</p>
+    </div>
+  )
+}

@@ -13,6 +13,9 @@
 import { asset } from "@/lib/asset"
 
 export const experienceImages = {
+  relay: {
+    team: asset("/images/experience/relay/team.jpg"),
+  },
   gravity: {
     esp32:       asset("/images/experience/gravity/esp32-firmware.JPG"),
     motorDebug:  asset("/images/experience/gravity/motor-debug.jpg"),
