@@ -20,6 +20,9 @@ export const experienceImages = {
       feed:     asset("/images/experience/relay/zelle-feed.webp"),
       timeline: asset("/images/experience/relay/zelle-timeline.webp"),
     },
+    ota:     asset("/images/experience/relay/card-ota.webp"),
+    rtp:     asset("/images/experience/relay/card-rtp.webp"),
+    rnIos27: asset("/images/experience/relay/card-rn-ios27.webp"),
   },
   gravity: {
     esp32:       asset("/images/experience/gravity/esp32-firmware.JPG"),
