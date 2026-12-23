@@ -6,7 +6,13 @@ import { videos } from "@/lib/images"
 import DuoHome from "./DuoHome"
 import EngineeringNotes, { type Notes } from "./EngineeringNotes"
 import PhoneVideo from "./PhoneVideo"
-import { OtaPreview, RtpPreview, UpgradePreview, ZellePreview } from "./previews"
+import {
+  OtaPreview,
+  RtpPreview,
+  UpgradePreview,
+  // TODO: Uncomment once Zelle launches publicly
+  // ZellePreview,
+} from "./previews"
 
 type RelayWork = {
   title: string
@@ -81,33 +87,34 @@ const artifacts: RelayWork[] = [
       ],
     },
   },
-  {
-    title: "Zelle Payees & Send",
-    domain: "Payments",
-    domainVariant: "mint",
-    description:
-      "Built the mobile Zelle payee and send flow end to end, covering enrollment checks, MFA before sending, and duplicate aliases. Also fixed how bank verification errors were classified across backend services.",
-    stack: ["React Native", "TypeScript", "Node.js", "Payments"],
-    preview: <ZellePreview />,
-    notes: {
-      problem:
-        "A Zelle payment goes to an email or phone number, so the app has to establish who is behind it before money moves. Verification can fail in several ways, and each one needs a different next step from the sender.",
-      decisions: [
-        {
-          title: "Three outcomes, not pass or fail",
-          body: "Enrolled, name mismatch, and not enrolled are separate states. A mismatch asks the sender to check the recipient, while a missing enrollment is something only the recipient can fix.",
-        },
-        {
-          title: "Match specific errors before general ones",
-          body: "A broad rule placed early swallows the precise cause and shows a vague message. Checking the narrow cases first keeps the useful answer, but the order of the rules now matters and has to be protected.",
-        },
-        {
-          title: "MFA gates the send",
-          body: "Sending waits for multi-factor authentication. It adds a step, which is a fair price at the point where money leaves the account.",
-        },
-      ],
-    },
-  },
+  // TODO: Uncomment once Zelle launches publicly
+  // {
+  //   title: "Zelle Payees & Send",
+  //   domain: "Payments",
+  //   domainVariant: "mint",
+  //   description:
+  //     "Built the mobile Zelle payee and send flow end to end, covering enrollment checks, MFA before sending, and duplicate aliases. Also fixed how bank verification errors were classified across backend services.",
+  //   stack: ["React Native", "TypeScript", "Node.js", "Payments"],
+  //   preview: <ZellePreview />,
+  //   notes: {
+  //     problem:
+  //       "A Zelle payment goes to an email or phone number, so the app has to establish who is behind it before money moves. Verification can fail in several ways, and each one needs a different next step from the sender.",
+  //     decisions: [
+  //       {
+  //         title: "Three outcomes, not pass or fail",
+  //         body: "Enrolled, name mismatch, and not enrolled are separate states. A mismatch asks the sender to check the recipient, while a missing enrollment is something only the recipient can fix.",
+  //       },
+  //       {
+  //         title: "Match specific errors before general ones",
+  //         body: "A broad rule placed early swallows the precise cause and shows a vague message. Checking the narrow cases first keeps the useful answer, but the order of the rules now matters and has to be protected.",
+  //       },
+  //       {
+  //         title: "MFA gates the send",
+  //         body: "Sending waits for multi-factor authentication. It adds a step, which is a fair price at the point where money leaves the account.",
+  //       },
+  //     ],
+  //   },
+  // },
   {
     title: "Over-the-Air Releases",
     domain: "Tooling",
@@ -250,7 +257,7 @@ export default function RelayExperience() {
           <div
             key={artifact.title}
             className={`bg-[#F5F4F1] border border-[#E6E4DF] rounded-xl p-5 flex flex-col card-hover ${
-              artifact.video ? "gap-5 sm:col-span-2 sm:flex-row sm:gap-6" : "gap-3"
+              artifact.video ? "gap-5 sm:col-span-2 lg:col-span-3 sm:flex-row sm:gap-6" : "gap-3"
             }`}
           >
             <div
