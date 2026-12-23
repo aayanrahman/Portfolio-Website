@@ -2,81 +2,56 @@
 
 import { useState, type ReactNode } from "react"
 import Tag from "@/components/Tag"
-import { experienceImages } from "@/lib/images"
+import { videos } from "@/lib/images"
 import DuoHome from "./DuoHome"
 import EngineeringNotes, { type Notes } from "./EngineeringNotes"
-import { CheckDepositPreview, OtaPreview, PayeePreview, RtpPreview, UpgradePreview } from "./previews"
+import PhoneVideo from "./PhoneVideo"
+import { OtaPreview, RtpPreview, UpgradePreview, ZellePreview } from "./previews"
 
-type RelayArtifact = {
+type RelayWork = {
   title: string
   domain: string
   domainVariant: "mint" | "blush" | "blue"
   description: string
   stack: string[]
-  wide?: boolean
-  /** Static drawing, framed like the Gravity RV images. */
   preview?: ReactNode
-  /** Replaces the framed media slot entirely. */
-  demo?: ReactNode
+  /** Portrait recording. Makes the card wide, with the phone beside the copy. */
+  video?: string
   notes: Notes
 }
 
-const artifacts: RelayArtifact[] = [
-  {
-    title: "Side Tab Bar for iPhone Duo",
-    domain: "Mobile",
-    domainVariant: "blue",
-    description:
-      "Worked with Product Design to design and ship an edge-fixed side tab bar for the iPhone Duo. It takes over the black status strip on the right edge and gives the Home screen its full height back.",
-    stack: ["React Native", "TypeScript", "Responsive UI", "iOS"],
-    wide: true,
-    demo: <DuoHome />,
-    notes: {
-      problem:
-        "The iPhone Duo keeps its status bar in a vertical strip about 84pt wide on the right edge. The app stopped short of it, so people saw a dead black column beside a tab bar that still took height from the bottom of the screen.",
-      decisions: [
-        {
-          title: "Use the strip instead of avoiding it",
-          body: "The system already reserves that edge for the time and battery. Moving navigation there puts two fixed elements in one place and returns the bottom of the screen to content.",
-        },
-        {
-          title: "Colour to the edge, content inside the inset",
-          body: "The green runs the full height and touches the screen edge. The tabs respect the inset and stack from the bottom, so they never collide with the status bar above them.",
-        },
-        {
-          title: "Same edge, folded or open",
-          body: "The strip sits on the right edge in both positions, so navigation stays put as the device unfolds. The cost is a second tab bar layout to maintain, with the same five destinations in the same order.",
-        },
-      ],
-    },
+const duo: RelayWork = {
+  title: "iPhone Duo, End to End",
+  domain: "Mobile",
+  domainVariant: "blue",
+  description:
+    "Led Relay's iPhone Duo support from the first layout with Product Design through the Xcode 27 and iOS 27 migration, device testing, bug review, and rollout. The side tab bar takes over the black status strip on the right edge and gives the Home screen its full height back.",
+  stack: ["React Native", "TypeScript", "Responsive UI", "iOS 27", "Xcode 27"],
+  notes: {
+    problem:
+      "The iPhone Duo keeps its status bar in a vertical strip about 84pt wide on the right edge. The app stopped short of it, so people saw a dead black column beside a tab bar that still took height from the bottom of the screen.",
+    decisions: [
+      {
+        title: "Use the strip instead of avoiding it",
+        body: "The system already reserves that edge for the time and battery. Moving navigation there puts two fixed elements in one place and returns the bottom of the screen to content.",
+      },
+      {
+        title: "Colour to the edge, content inside the inset",
+        body: "The green runs the full height and touches the screen edge. The tabs respect the inset and stack from the bottom, so they never collide with the status bar above them.",
+      },
+      {
+        title: "Same edge, folded or open",
+        body: "The strip sits on the right edge in both positions, so navigation stays put as the device unfolds. The cost is a second tab bar layout to maintain, with the same five destinations in the same order.",
+      },
+      {
+        title: "One owner from layout to rollout",
+        body: "The layout, the Xcode 27 and iOS 27 migration, device testing, bug review, and rollout were led as one piece of work. A change to any of them could affect the others, so they were checked together.",
+      },
+    ],
   },
-  {
-    title: "Zelle Payees & Send",
-    domain: "Payments",
-    domainVariant: "mint",
-    description:
-      "Built the mobile Zelle payee and send flow end to end, covering enrollment checks, MFA before sending, and duplicate aliases. Also fixed how bank verification errors were classified across backend services.",
-    stack: ["React Native", "TypeScript", "Node.js", "Payments"],
-    preview: <PayeePreview />,
-    notes: {
-      problem:
-        "A Zelle payment goes to an email or phone number, so the app has to establish who is behind it before money moves. Verification can fail in several ways, and each one needs a different next step from the sender.",
-      decisions: [
-        {
-          title: "Three outcomes, not pass or fail",
-          body: "Enrolled, name mismatch, and not enrolled are separate states. A mismatch asks the sender to check the recipient, while a missing enrollment is something only the recipient can fix.",
-        },
-        {
-          title: "Match specific errors before general ones",
-          body: "A broad rule placed early swallows the precise cause and shows a vague message. Checking the narrow cases first keeps the useful answer, but the order of the rules now matters and has to be protected.",
-        },
-        {
-          title: "MFA gates the send",
-          body: "Sending waits for multi-factor authentication. It adds a step, which is a fair price at the point where money leaves the account.",
-        },
-      ],
-    },
-  },
+}
+
+const artifacts: RelayWork[] = [
   {
     title: "Camera-First Check Deposit",
     domain: "Mobile",
@@ -84,8 +59,7 @@ const artifacts: RelayArtifact[] = [
     description:
       "Flipped check deposit from form-first to camera-first, with on-device OCR filling in the amount through iOS Vision and Android ML Kit. Shipped live blur and lighting checks on Android, with tap to retake.",
     stack: ["React Native", "iOS Vision", "ML Kit OCR", "Android Camera"],
-    wide: true,
-    preview: <CheckDepositPreview />,
+    video: videos.checkDeposit,
     notes: {
       problem:
         "The old flow asked people to type details that were already printed on the check in their hand. A poor photo also surfaced late, after the work of filling in the form was done.",
@@ -101,6 +75,33 @@ const artifacts: RelayArtifact[] = [
         {
           title: "Judge quality before capture",
           body: "Blur and lighting are checked while the camera is live, when moving the phone still helps. If a photo is not good enough, a tap retakes it.",
+        },
+      ],
+    },
+  },
+  {
+    title: "Zelle Payees & Send",
+    domain: "Payments",
+    domainVariant: "mint",
+    description:
+      "Built the mobile Zelle payee and send flow end to end, covering enrollment checks, MFA before sending, and duplicate aliases. Also fixed how bank verification errors were classified across backend services.",
+    stack: ["React Native", "TypeScript", "Node.js", "Payments"],
+    preview: <ZellePreview />,
+    notes: {
+      problem:
+        "A Zelle payment goes to an email or phone number, so the app has to establish who is behind it before money moves. Verification can fail in several ways, and each one needs a different next step from the sender.",
+      decisions: [
+        {
+          title: "Three outcomes, not pass or fail",
+          body: "Enrolled, name mismatch, and not enrolled are separate states. A mismatch asks the sender to check the recipient, while a missing enrollment is something only the recipient can fix.",
+        },
+        {
+          title: "Match specific errors before general ones",
+          body: "A broad rule placed early swallows the precise cause and shows a vague message. Checking the narrow cases first keeps the useful answer, but the order of the rules now matters and has to be protected.",
+        },
+        {
+          title: "MFA gates the send",
+          body: "Sending waits for multi-factor authentication. It adds a step, which is a fair price at the point where money leaves the account.",
         },
       ],
     },
@@ -180,32 +181,38 @@ const artifacts: RelayArtifact[] = [
   },
 ]
 
-function Media({ artifact }: { artifact: RelayArtifact }) {
-  if (artifact.demo) return artifact.demo
+function Stack({ items }: { items: string[] }) {
   return (
-    <div
-      className={`flex flex-1 items-center justify-center rounded-lg border border-[#E6E4DF] bg-[#EEECE8] p-5 ${
-        artifact.wide ? "sm:aspect-[16/9]" : "min-h-44"
-      }`}
-    >
-      {artifact.preview}
+    <div className="flex flex-wrap gap-1.5">
+      {items.map((s) => (
+        <span key={s} className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-neutral-200/60 text-neutral-600">
+          {s}
+        </span>
+      ))}
     </div>
   )
 }
 
+function NotesButton({ title, onClick }: { title: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Read engineering notes: ${title}`}
+      className="self-start py-1 text-xs text-neutral-500 underline decoration-[#CFCBC2] underline-offset-4 hover:text-[#1B1B1B] cursor-pointer"
+    >
+      Read engineering notes
+    </button>
+  )
+}
+
 export default function RelayExperience() {
-  const [open, setOpen] = useState<RelayArtifact | null>(null)
+  const [open, setOpen] = useState<RelayWork | null>(null)
 
   return (
     <div className="mb-16">
       <div className="bg-[#F5F4F1] border border-[#E6E4DF] rounded-2xl overflow-hidden mb-8">
-        <div className="relative w-full bg-[#EEECE8]" style={{ aspectRatio: "16/9" }}>
-          <img
-            src={experienceImages.relay.team}
-            alt="Aayan with the Relay team at the 2026 Winter Gathering"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-          />
-        </div>
+        <DuoHome />
         <div className="p-6 md:p-8">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
             <div>
@@ -220,47 +227,47 @@ export default function RelayExperience() {
             <p className="text-sm text-neutral-500 italic whitespace-nowrap">Sep 2026 – Dec 2026</p>
           </div>
           <p className="text-[#6B6B6B] text-sm leading-relaxed">
-            Shipped production mobile features and payment flows on the Core Banking team, across the React Native app
-            and the backend services behind it. Also owned over-the-air releases and built the tooling that gets fixes
-            to customers.
+            Led the iPhone Duo work end to end on the Core Banking team, from design to rollout. Also shipped payment
+            flows, check deposit, and over-the-air release tooling across the React Native app and the backend services
+            behind it.
           </p>
+
+          <div className="mt-6 grid gap-3 border-t border-[#E6E4DF] pt-6 md:grid-cols-[1fr_2fr] md:gap-8">
+            <h4 className="font-serif font-semibold text-base leading-snug">{duo.title}</h4>
+            <div className="flex flex-col gap-3">
+              <p className="text-xs text-neutral-600 leading-relaxed">{duo.description}</p>
+              <Stack items={duo.stack} />
+              <NotesButton title={duo.title} onClick={() => setOpen(duo)} />
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 grid-flow-dense">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {artifacts.map((artifact) => (
           <div
             key={artifact.title}
-            className={`bg-[#F5F4F1] border border-[#E6E4DF] rounded-xl p-5 flex flex-col gap-3 card-hover ${artifact.wide ? "sm:col-span-2" : ""}`}
+            className={`bg-[#F5F4F1] border border-[#E6E4DF] rounded-xl p-5 flex flex-col card-hover ${
+              artifact.video ? "gap-5 sm:col-span-2 sm:flex-row sm:gap-8" : "gap-3"
+            }`}
           >
-            <Media artifact={artifact} />
-
-            <div className="flex items-center justify-between gap-2">
-              <h4 className="font-serif font-semibold text-base leading-snug">{artifact.title}</h4>
-              <Tag variant={artifact.domainVariant}>{artifact.domain}</Tag>
-            </div>
-
-            <p className="text-xs text-neutral-600 leading-relaxed">{artifact.description}</p>
-
-            <div className="flex flex-wrap gap-1.5">
-              {artifact.stack.map((s) => (
-                <span
-                  key={s}
-                  className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-neutral-200/60 text-neutral-600"
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setOpen(artifact)}
-              aria-label={`Read engineering notes: ${artifact.title}`}
-              className="self-start py-1 text-xs text-neutral-500 underline decoration-[#CFCBC2] underline-offset-4 hover:text-[#1B1B1B] cursor-pointer"
+            <div
+              className={`flex items-center justify-center rounded-lg border border-[#E6E4DF] bg-[#EEECE8] p-5 ${
+                artifact.video ? "sm:w-1/2" : "flex-1"
+              }`}
             >
-              Read engineering notes
-            </button>
+              {artifact.video ? <PhoneVideo src={artifact.video} label={artifact.title} /> : artifact.preview}
+            </div>
+
+            <div className={`flex flex-col gap-3 ${artifact.video ? "sm:w-1/2 sm:justify-center" : ""}`}>
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="font-serif font-semibold text-base leading-snug">{artifact.title}</h4>
+                <Tag variant={artifact.domainVariant}>{artifact.domain}</Tag>
+              </div>
+              <p className="text-xs text-neutral-600 leading-relaxed">{artifact.description}</p>
+              <Stack items={artifact.stack} />
+              <NotesButton title={artifact.title} onClick={() => setOpen(artifact)} />
+            </div>
           </div>
         ))}
       </div>

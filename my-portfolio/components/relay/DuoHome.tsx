@@ -28,6 +28,7 @@ import {
   Wifi,
   type LucideIcon,
 } from "lucide-react"
+import Segmented from "./Segmented"
 
 type Layout = "before" | "after"
 
@@ -38,7 +39,7 @@ const u = (n: number) => `calc(var(--u) * ${n})`
 
 const HALF_W = 20
 const HEIGHT = 28.5
-const DEPTH = 0.6
+const DEPTH = 1
 const FRAME = 0.2
 const BEZEL = 0.4
 const CORNER = 3.1
@@ -50,7 +51,6 @@ const GREEN = "#053F25"
 const CREAM = "#F8F6EE"
 const LIME = "#C8E267"
 const HAIRLINE = "#E2DFD3"
-const ALUMINUM = "#58585A"
 
 const PRESETS = [
   { label: "Folded", value: 0 },
@@ -277,8 +277,11 @@ const rad = (deg: number) => (deg * Math.PI) / 180
 // Fixed precision keeps server and client markup identical.
 const fix = (n: number) => Number(n.toFixed(3))
 
+// Viewing distance. Short enough that the edges visibly converge on the spine.
+const PERSPECTIVE = 78
+
 // A slight turn when closed, so the spine shows as it does in the simulator.
-const CLOSED_TURN = 7
+const CLOSED_TURN = 13
 
 /**
  * Both halves rotate about the spine. Above 90 degrees they open symmetrically
@@ -290,13 +293,38 @@ function pose(angle: number) {
   const t = Math.min(angle / 90, 1)
   const right = angle >= 90 ? -swing / 2 : CLOSED_TURN - (45 + CLOSED_TURN) * t * t * (3 - 2 * t)
   const left = swing + right
-  const leftEdge = -HALF_W * Math.cos(rad(left))
-  const rightEdge = HALF_W * Math.cos(rad(right))
+
+  const leftZ = HALF_W * Math.sin(rad(left))
+  const rightZ = -HALF_W * Math.sin(rad(right))
+  // Stepping back as an edge swings forward keeps it inside the stage.
+  const back = 0.6 * Math.max(leftZ, rightZ, 0)
+
+  const edges = [
+    { x: 0, z: 0 },
+    { x: -HALF_W * Math.cos(rad(left)), z: leftZ },
+    { x: HALF_W * Math.cos(rad(right)), z: rightZ },
+  ].map(({ x, z }) => ({ x, scale: PERSPECTIVE / (PERSPECTIVE + back - z) }))
+
+  // Centre the projected silhouette. Which edges are outermost depends on the
+  // shift itself, so this settles over a few passes.
+  let shift = 0
+  let width = 0
+  for (let pass = 0; pass < 4; pass++) {
+    const at = (e: (typeof edges)[number]) => (e.x + shift) * e.scale
+    const min = edges.reduce((a, b) => (at(b) < at(a) ? b : a))
+    const max = edges.reduce((a, b) => (at(b) > at(a) ? b : a))
+    shift = -(min.x * min.scale + max.x * max.scale) / (min.scale + max.scale)
+    width = at(max) - at(min)
+  }
+
   return {
     left: fix(left),
     right: fix(right),
-    // Keeps the silhouette centred on the stage as its width changes.
-    shift: fix(-(Math.min(0, leftEdge) + Math.max(rightEdge, leftEdge)) / 2),
+    back: fix(back),
+    shift: fix(shift),
+    width: fix(width),
+    // Looking down slightly mid-fold brings the top edge of the chassis into view.
+    tilt: fix(-1 - 2 * Math.sin(rad(swing))),
     fold: fix(Math.sin(rad(Math.min(swing, 90)))),
   }
 }
@@ -323,7 +351,7 @@ function Panel({
     <div
       className="absolute inset-0 [backface-visibility:hidden]"
       style={{
-        background: `linear-gradient(#6A6A6C, ${ALUMINUM} 8%, #48484A 92%, #5E5E60)`,
+        background: "linear-gradient(115deg, #A5A5A8, #636366 18%, #4A4A4C 55%, #6E6E71 88%, #98989B)",
         borderRadius: corners(CORNER, HINGE_CORNER),
         padding: inset(FRAME, cover ? FRAME : 0),
         ...style,
@@ -363,17 +391,45 @@ function InnerHalf({ side, fold, layout }: { side: "left" | "right"; fold: numbe
   )
 }
 
-/** Side wall of a half, running back from the glass by DEPTH. */
-function Wall({ at }: { at: "0%" | "100%" }) {
+// Slices through the chassis, front to back. Stacked, they give the rounded
+// corners real depth, with a lighter band along the middle of the rim.
+const SLICES = ["#3C3C3E", "#6E6E71", "#9A9A9D", "#A9A9AC", "#8E8E91", "#626265", "#3C3C3E"]
+
+function Chassis({ spine }: { spine: "left" | "right" }) {
+  const radius =
+    spine === "right"
+      ? `${u(CORNER)} ${u(HINGE_CORNER)} ${u(HINGE_CORNER)} ${u(CORNER)}`
+      : `${u(HINGE_CORNER)} ${u(CORNER)} ${u(CORNER)} ${u(HINGE_CORNER)}`
+  return (
+    <>
+      {SLICES.map((tone, i) => (
+        <div
+          key={i}
+          className="absolute inset-0"
+          style={{
+            background: tone,
+            borderRadius: radius,
+            transform: `translateZ(${u(fix((-DEPTH * (i + 0.5)) / SLICES.length))})`,
+          }}
+        />
+      ))}
+      <Wall at={spine === "right" ? "0%" : "100%"} inset={CORNER} />
+      <Wall at={spine === "right" ? "100%" : "0%"} inset={HINGE_CORNER} />
+    </>
+  )
+}
+
+/** Straight run of the rim, closing the gaps between slices when seen edge-on. */
+function Wall({ at, inset }: { at: "0%" | "100%"; inset: number }) {
   return (
     <div
       className="absolute"
       style={{
         left: at,
-        top: u(0.2),
-        bottom: u(0.2),
+        top: u(inset),
+        bottom: u(inset),
         width: u(DEPTH),
-        background: "#3E3E40",
+        background: "linear-gradient(to right, #4A4A4C, #A9A9AC 45%, #7C7C7F 70%, #3C3C3E)",
         transformOrigin: "left",
         transform: "rotateY(90deg)",
       }}
@@ -385,7 +441,7 @@ function Button({ style }: { style: CSSProperties }) {
   return (
     <div
       className="absolute"
-      style={{ background: "#48484A", borderRadius: u(0.08), transform: `translateZ(${u(-DEPTH / 2)})`, ...style }}
+      style={{ background: "#77777A", borderRadius: u(0.08), transform: `translateZ(${u(-DEPTH / 2)})`, ...style }}
     />
   )
 }
@@ -399,11 +455,24 @@ function Device({
   layout: Layout
   dragHandlers: HTMLAttributes<HTMLDivElement>
 }) {
-  const { left, right, shift, fold } = pose(angle)
+  const { left, right, back, shift, width, tilt, fold } = pose(angle)
   const half: CSSProperties = { width: u(HALF_W), height: u(HEIGHT), transformStyle: "preserve-3d" }
 
   return (
-    <div style={{ perspective: u(150) }}>
+    <div className="relative" style={{ perspective: u(PERSPECTIVE) }}>
+      {/* Ground shadow. It follows the silhouette and lifts a little as the device opens flat. */}
+      <div
+        className="pointer-events-none absolute left-0"
+        style={{
+          top: u(HEIGHT - 0.6),
+          width: u(HALF_W * 2),
+          height: u(4.2),
+          opacity: fix(0.55 + fold * 0.45),
+          transform: `scaleX(${fix((width / (HALF_W * 2)) * 1.12)})`,
+          background:
+            "radial-gradient(closest-side, rgba(27,27,27,0.34), rgba(27,27,27,0.15) 45%, rgba(27,27,27,0.04) 75%, rgba(27,27,27,0))",
+        }}
+      />
       {/* This flat plane cuts in front of the turned halves, so it must not take the pointer. */}
       <div
         className="pointer-events-none relative"
@@ -411,7 +480,7 @@ function Device({
           width: u(HALF_W * 2),
           height: u(HEIGHT),
           transformStyle: "preserve-3d",
-          transform: `translateX(${u(shift)})`,
+          transform: `translate3d(${u(shift)}, 0, ${u(-back)}) rotateX(${tilt}deg)`,
         }}
       >
         <div
@@ -421,53 +490,21 @@ function Device({
           <Button style={{ top: u(-0.13), left: u(9), width: u(2.6), height: u(0.3) }} />
           <Button style={{ top: u(-0.13), left: u(12.2), width: u(2.6), height: u(0.3) }} />
           <Button style={{ right: u(-0.13), top: u(8.2), width: u(0.3), height: u(4.4) }} />
+          <Chassis spine="left" />
           <InnerHalf side="right" fold={fold} layout={layout} />
-          <Wall at="0%" />
         </div>
         <div
           {...dragHandlers}
           className="pointer-events-auto absolute left-0 top-0 cursor-grab touch-pan-y active:cursor-grabbing"
           style={{ ...half, transformOrigin: "right center", transform: `rotateY(${left}deg)` }}
         >
+          <Chassis spine="right" />
           <InnerHalf side="left" fold={fold} layout={layout} />
-          <Wall at="100%" />
           <Panel spine="left" style={{ transform: `translateZ(${u(-DEPTH)}) rotateY(180deg)` }}>
             <HomeScreen wide={false} layout={layout} />
           </Panel>
         </div>
       </div>
-    </div>
-  )
-}
-
-/* ---------- Controls ---------- */
-
-function Segmented<T extends string | number>({
-  label,
-  options,
-  value,
-  onSelect,
-}: {
-  label: string
-  options: { label: string; value: T }[]
-  value: T
-  onSelect: (value: T) => void
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex border border-[#E6E4DF] rounded-md divide-x divide-[#E6E4DF] bg-[#FCFCFA]">
-      {options.map((option) => (
-        <button
-          key={option.label}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => onSelect(option.value)}
-          className={`px-3 py-2 text-xs whitespace-nowrap cursor-pointer first:rounded-l-md last:rounded-r-md ${
-            option.value === value ? "bg-[#EEECE8] text-[#1B1B1B] font-medium" : "text-neutral-500 hover:text-[#1B1B1B]"
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
     </div>
   )
 }
@@ -537,12 +574,12 @@ export default function DuoHome() {
   const caption = describe(layout)
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="[container-type:inline-size] rounded-lg overflow-hidden border border-[#E6E4DF] bg-[#EEECE8]">
+    <div>
+      <div className="[container-type:inline-size] overflow-hidden bg-[#EEECE8]">
         <div
           role="img"
           aria-label={`Relay Home screen on an iPhone Duo with sample data. ${caption}`}
-          className="flex items-center justify-center py-[5cqw] [--u:2.3cqw] sm:[--u:2.05cqw]"
+          className="flex aspect-[5/4] items-center justify-center pb-[2cqw] [--u:2.15cqw] sm:aspect-[16/9] sm:[--u:1.45cqw]"
         >
           <div aria-hidden="true" className="select-none">
             <Device angle={angle} layout={layout} dragHandlers={dragHandlers} />
@@ -550,29 +587,26 @@ export default function DuoHome() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Segmented
-          label="Fold position"
-          options={PRESETS}
-          value={target}
-          onSelect={foldTo}
-        />
-        <Segmented label="Tab bar design" options={LAYOUTS} value={layout} onSelect={setLayout} />
-        <label className="flex flex-1 items-center gap-3 min-w-40">
-          <span className="sr-only">Hinge angle</span>
-          <input
-            type="range"
-            min={0}
-            max={180}
-            value={Math.round(angle)}
-            aria-valuetext={`${Math.round(angle)} degrees`}
-            onChange={(e) => jumpTo(Number(e.target.value))}
-            className="hinge-range"
-          />
-          <span className="w-9 text-right text-xs tabular-nums text-neutral-500">{Math.round(angle)}°</span>
-        </label>
+      <div className="flex flex-col gap-3 border-y border-[#E6E4DF] px-6 py-4 md:px-8">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Segmented label="Fold position" options={PRESETS} value={target} onSelect={foldTo} />
+          <Segmented label="Tab bar design" options={LAYOUTS} value={layout} onSelect={setLayout} />
+          <label className="flex flex-1 items-center gap-3 min-w-40">
+            <span className="sr-only">Hinge angle</span>
+            <input
+              type="range"
+              min={0}
+              max={180}
+              value={Math.round(angle)}
+              aria-valuetext={`${Math.round(angle)} degrees`}
+              onChange={(e) => jumpTo(Number(e.target.value))}
+              className="hinge-range"
+            />
+            <span className="w-9 text-right text-xs tabular-nums text-neutral-500">{Math.round(angle)}°</span>
+          </label>
+        </div>
+        <p aria-live="polite" className="text-xs text-neutral-500 leading-relaxed">{caption}</p>
       </div>
-      <p aria-live="polite" className="text-xs text-neutral-500 leading-relaxed">{caption}</p>
     </div>
   )
 }
